@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Isotope Investigator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Isotope Investigator: a forensics lab bench. Module rail on top; each station pairs the instrument or data (left) with the worksheet (right), stacking on narrow screens. Dark palette on bare :root; light palette via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. */
+:root{
+  color-scheme:dark;
+  --bg:#0a1416; --bg2:#0f1d20; --panel:#12252a; --panel2:#183036; --ink:#e8f3f2; --muted:#98b0ae; --line:#28454b;
+  --accent:#4fd6c3; --accent-ink:#04201c; --glow:rgba(79,214,195,.24);
+  --isoA:#ffc35c; --isoB:#c4a3ff; --isoC:#ff9ad5;
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#0f3a3a; --stage-hi:#173a3f; --mag:#14262d; --magdot:rgba(79,214,195,.28); --det:#2a4a50;
+  --particle-edge:#0a1416; --particle-mark:#fff; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#eef5f4; --bg2:#f5faf9; --panel:#ffffff; --panel2:#eef5f4; --ink:#10282a; --muted:#47605f; --line:#c3d6d4;
+    --accent:#0d7a6c; --accent-ink:#ffffff; --glow:rgba(13,122,108,.18);
+    --isoA:#9a5300; --isoB:#5a3ec8; --isoC:#b0307f;
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#cdeee9; --stage-hi:#ffffff; --mag:#e6f2f0; --magdot:rgba(13,122,108,.3); --det:#b9d2cf;
+    --particle-edge:#ffffff; --particle-mark:#fff; --shadow:rgba(16,40,42,.18);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#eef5f4; --bg2:#f5faf9; --panel:#ffffff; --panel2:#eef5f4; --ink:#10282a; --muted:#47605f; --line:#c3d6d4;
+  --accent:#0d7a6c; --accent-ink:#ffffff; --glow:rgba(13,122,108,.18);
+  --isoA:#9a5300; --isoB:#5a3ec8; --isoC:#b0307f;
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#cdeee9; --stage-hi:#ffffff; --mag:#e6f2f0; --magdot:rgba(13,122,108,.3); --det:#b9d2cf;
+  --particle-edge:#ffffff; --particle-mark:#fff; --shadow:rgba(16,40,42,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:900}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:14px}
+select,input[type=text],input:not([type]){background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=text],input:not([type]){font-family:var(--mono);font-size:1rem;width:100%}
+input.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+input.no{border-color:var(--no);background:var(--no-soft)}
+input:disabled{opacity:1}
+input[type=range]{accent-color:var(--accent);width:100%}
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.84rem;color:var(--ink)}
+.top{padding-block:24px 4px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goals{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px}
+.goals summary{cursor:pointer;font-weight:700}
+.goals .g{display:grid;gap:10px;margin-top:10px;max-width:80ch}
+.goals ol{margin:4px 0 0;padding-left:22px}
+.rail{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.rail button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:118px}
+.rail .n{font-family:var(--mono);font-size:.7rem;color:var(--muted)} .rail .t{font-weight:700;font-size:.92rem}
+.rail button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.rail button.done .n{color:var(--ok)}
+.progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.progress .bar{flex:1 1 220px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.progress .lbl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+main section{display:grid;gap:18px;margin-top:22px}
+.shead{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.shead .t{display:grid;gap:6px;max-width:74ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.card.alt{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.grid2,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 14px;border-radius:0 8px 8px 0}
+.note.mis{border-left-color:var(--no)} .note.ok{border-left-color:var(--ok)}
+.brief{border:1px solid var(--accent);background:linear-gradient(135deg,var(--glow),transparent 70%);border-radius:var(--r);padding:14px 18px;display:grid;gap:6px}
+.keyidea{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.94rem}
+.fb{min-height:1.4em;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.hint{background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent} .badge.no{background:var(--no-soft);color:var(--no);border-color:transparent}
+.starter{font-size:.88rem;color:var(--muted);font-style:italic}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+thead th{background:var(--panel2)}
+td input{max-width:120px;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.p{background:var(--pro)} .dot.n{background:var(--neu)} .dot.e{background:var(--ele)}
+.caption{font-size:.83rem;color:var(--muted)}
+.stage{background:radial-gradient(circle at 50% 46%,var(--stage-hi),var(--bg2) 72%);border:1px solid var(--line);border-radius:var(--r);padding:6px;min-width:0}
+svg text{font-family:var(--mono),monospace}
+svg.inst{width:100%;height:auto;display:block}
+svg.inst .box{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+svg.inst .st.hl .box{stroke:var(--accent);stroke-width:3.5}
+svg.inst .lb{font:700 15px var(--mono),monospace;fill:var(--ink);text-anchor:middle}
+svg.inst .lbs{font:600 13px var(--mono),monospace;fill:var(--muted);text-anchor:middle}
+.fields .fld{align-content:end}
+svg.inst .plate{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+svg.inst .beam{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 5}
+svg.inst .track{fill:none;stroke-width:1.6;stroke-dasharray:5 5;opacity:.75}
+svg.inst .det{fill:var(--det)}
+svg.inst .hitl{font:700 12px var(--mono),monospace;text-anchor:end}
+svg.spec{width:100%;max-width:460px;height:auto;display:block}
+svg.spec .g1{stroke:var(--line);stroke-width:.6} svg.spec .g2{stroke:var(--line);stroke-width:1.2}
+svg.spec .ax{stroke:var(--muted);stroke-width:1.4}
+svg.spec .yt{font-size:10px;fill:var(--muted);text-anchor:end;dominant-baseline:central}
+svg.spec .xt{font-size:12px;font-weight:700;fill:var(--ink);text-anchor:middle}
+svg.spec .at{font-size:11px;fill:var(--muted);text-anchor:middle}
+svg.spec .bar{fill:var(--accent)}
+svg.spec .bl{font-size:11px;font-weight:700;fill:var(--ink);text-anchor:middle}
+svg.band{width:100%;max-width:440px;height:auto;display:block}
+.stbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:520px){.stbtns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stbtns button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 8px;cursor:pointer;font-weight:700;font-size:.86rem;text-align:left}
+.stbtns button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.stbtns button.seen::after{content:" ✓";color:var(--ok)}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.ro span{font-size:.76rem;color:var(--muted)} .ro b{font-family:var(--mono);font-size:1.15rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+fieldset.mc{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:6px;margin:0;min-width:0}
+fieldset.mc legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--panel2)}
+.opt input{margin-top:5px;accent-color:var(--accent);flex:none}
+.ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ncard{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r);padding:10px;display:grid;gap:6px;justify-items:center;text-align:center}
+.ncard.ok{border-color:var(--ok)} .ncard.no{border-color:var(--no)}
+.ncard svg{width:84px;height:84px}
+.ncard .cnt{font-family:var(--mono);font-size:.82rem}
+.ncard .pick{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.ncard .pick button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:4px 8px;font-size:.8rem;font-weight:700;cursor:pointer}
+.ncard .pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.ncard .why{font-size:.8rem}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:700}
+.eq{font-family:var(--mono);font-size:1.02rem}
+.term{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline dotted;cursor:help;font:inherit}
+.tip{position:absolute;z-index:30;max-width:280px;background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.88rem;box-shadow:0 10px 30px var(--shadow)}
+.mini{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:320px}
+.fq{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.fq.ok{border-color:var(--ok)} .fq.no{border-color:var(--no)}
+.fq .qh{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fq .qn{font-family:var(--mono);color:var(--accent);font-weight:700}
+.fq .exp{background:var(--no-soft);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.scoreline{font-family:var(--display);font-size:2.2rem;font-weight:900}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:var(--mono);font-weight:700}
+.qchips button.ok{color:var(--ok);border-color:var(--ok)} .qchips button.no{color:var(--no);border-color:var(--no)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Isotopes · Forensics lab</p><h1>Isotope Investigator</h1>
+    <p class="sub">Run a mass spectrometer, read the isotope fingerprints it produces, and use them to solve forensic cases.</p></div>
+  <div class="tools">
+    <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="40">40 min</option><option value="45">45 min (+ extension)</option></select>
+    <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="calcBtn" aria-expanded="false">Calculator</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <details class="goals"><summary>Learning goals</summary><div class="g">
+    <p><b>Driving question:</b> If isotopes of an element behave the same in chemical reactions, how do scientists know isotopes exist, and how do they measure how much of each one there is?</p>
+    <p><b>Today I will</b> use a mass spectrometer model to separate isotopes and analyze mass spectra. <b>So I can</b> explain where the average atomic masses on the periodic table come from and use isotope data as evidence.</p>
+    <div><b>I am successful when I can:</b><ol><li>Explain that isotopes have the same number of protons and different numbers of neutrons.</li><li>Describe the four stages of a mass spectrometer.</li><li>Explain why heavier ions curve less in a magnetic field.</li><li>Read the mass numbers and percent abundances from a mass spectrum.</li><li>Calculate average atomic mass from spectrum data.</li><li>Use isotope data to identify an element and spot an unnatural sample.</li></ol></div>
+    <p class="small muted">NYSSLS HS-PS1-1, HS-PS1-8 (introduction) · Practices: developing and using models, analyzing and interpreting data, using mathematics.</p></div></details>
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <div class="progress" id="progress"></div>
+  <div id="views"></div>
+</main>
+<div class="mini" id="calc" hidden style="position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:35;width:min(320px,calc(100vw - 32px))">
+  <div class="row" style="justify-content:space-between"><b>Calculator</b><button class="btn ghost sm" id="calcClose">Close</button></div>
+  <input id="calcIn" aria-label="Expression, for example 34.969*0.7576+36.966*0.2424" placeholder="34.969*0.7576 + 36.966*0.2424" autocomplete="off">
+  <div class="row"><button class="btn sm" id="calcGo">=</button><span class="big" id="calcOut" aria-live="polite" style="font-size:1.2rem"></span></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PI=Math.PI,SVGNS='http://www.w3.org/2000/svg';
+const numv=v=>{const t=String(v==null?'':v).trim().replace(/,/g,'');return /^-?\d*\.?\d+$/.test(t)?parseFloat(t):NaN};
+const close=(v,t,tol)=>!Number.isNaN(v)&&Math.abs(v-t)<=tol+1e-9;
+const fmtP=p=>String(+p.toFixed(2));
+const ISOC=['var(--isoA)','var(--isoB)','var(--isoC)'];
+
+/* isotope data: [mass number, isotopic mass (u), percent abundance] (IUPAC). Enriched/unknown samples are labeled as cases. */
+const SAMPLES={
+ Cl:{name:'Chlorine',sym:'Cl',Z:17,iso:[[35,34.969,75.76],[37,36.966,24.24]],pt:35.45},
+ B:{name:'Boron',sym:'B',Z:5,iso:[[10,10.013,19.9],[11,11.009,80.1]],pt:10.81},
+ Mg:{name:'Magnesium',sym:'Mg',Z:12,iso:[[24,23.985,78.99],[25,24.986,10.00],[26,25.983,11.01]],pt:24.305},
+ Ne:{name:'Neon',sym:'Ne',Z:10,iso:[[20,19.992,90.48],[21,20.994,0.27],[22,21.991,9.25]],pt:20.180},
+ Si:{name:'Silicon',sym:'Si',Z:14,iso:[[28,27.977,92.23],[29,28.976,4.68],[30,29.974,3.09]],pt:28.085},
+ UNK:{name:'',sym:'?',Z:0,iso:[[63,62.930,69.15],[65,64.928,30.85]],pt:null},
+ BENR:{name:'Sample 7B',sym:'B',Z:5,iso:[[10,10.013,95.0],[11,11.009,5.0]],pt:null}};
+const avgOf=d=>d.iso.reduce((a,[,m,p])=>a+m*p/100,0);
+const STABLE={1:[1,2],2:[3,4],3:[6,7],4:[9],5:[10,11],6:[12,13],7:[14,15],8:[16,17,18],9:[19],10:[20,21,22],11:[23],12:[24,25,26],13:[27],14:[28,29,30],15:[31],16:[32,33,34,36],17:[35,37],18:[36,38,40],19:[39,41],20:[40,42,43,44,46,48]};
+const NM={1:'H',2:'He',3:'Li',4:'Be',5:'B',6:'C',7:'N',8:'O',9:'F',10:'Ne',11:'Na',12:'Mg',13:'Al',14:'Si',15:'P',16:'S',17:'Cl',18:'Ar',19:'K',20:'Ca'};
+
+/* state */
+const KEY='isotope-investigator-v1';
+const DEF=()=>({v:1,view:'m1',mode:40,level:2,still:false,notes:{},
+ m1:{pick:{},mc:{}},
+ m2:{sample:'Cl',b:1,stage:0,seen:{},pred:null,cnt:{},fired:{},bUsed:{},mc:{}},
+ m3:{st:{},mc:{},labels:false},
+ m4:{st:{},mc:{}},
+ m5:{st:{}},
+ ext:{cls:{},date:'',dok:false,mc:null},
+ fin:{ans:{},res:null,retry:false,name:''}});
+function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)for(const k in d){if(s[k]!==undefined)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const short=()=>S.mode===30;
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function sshuf(n,seed){let s=[...String(seed)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=(s>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* support */
+const TERMS={isotope:'Atoms of the same element (same number of protons) with different numbers of neutrons.',ion:'An atom that has gained or lost electrons, so it has an electric charge.','mass spectrometer':'An instrument that turns atoms into ions, sends them through a magnetic field, and sorts them by mass.','mass spectrum':'The graph a mass spectrometer makes: one peak for each isotope. Peak position = mass; peak height = abundance.','mass number':'Protons + neutrons in one specific isotope. Always a whole number.','percent abundance':'The percentage of an element’s atoms that are a particular isotope.','average atomic mass':'The weighted average of the masses of an element’s naturally occurring isotopes. This is the decimal on the periodic table.','weighted average':'An average where each value counts in proportion to how common it is.','magnetic field':'A region around a magnet that pushes on moving charged particles and bends their paths.',enriched:'A sample in which one isotope has been made more common than it is in nature.',radioactive:'Describes an unstable nucleus that breaks down and gives off radiation.','half-life':'The time it takes for half of a radioactive sample to decay.'};
+const T=(w,label)=>`<button class="term" data-term="${w}">${label||w}</button>`;
+const keyIdea=t=>S.level===1?`<p class="keyidea say"><b>Key idea:</b> ${t}</p>`:'';
+const starter=t=>S.level<=2?`<p class="starter">Sentence starter: ${t}</p>`:'';
+const hintsOn=()=>S.level<4;
+const pro=(k,q)=>S.level===4?`<label class="fld" style="color:var(--ink)"><b>Go deeper:</b> ${q}<textarea data-note="${k}" style="min-height:70px" placeholder="Optional: write your reasoning">${esc(S.notes[k]||'')}</textarea></label>`:'';
+const LEG=`<div class="legend"><span><i class="dot p"></i>p⁺ · Proton (red, +1)</span><span><i class="dot n"></i>n · Neutron (blue, 0)</span><span><i class="dot e"></i>e⁻ · Electron (grey, −1)</span></div>`;
+
+/* drawing */
+function nucleus(p,n,R){const N=p+n;if(!N)return'';const pr=Math.min(7,R/Math.sqrt(N)*.95),c=pr*1.1,a=[];let pc=0;for(let i=0;i<N;i++){const w=Math.round((i+1)*p/N);if(w>pc){a.push(1);pc++}else a.push(0)}
+  let s='';for(let i=N-1;i>=0;i--){const r=c*Math.sqrt(i+.5),t=i*2.39996,x=(r*Math.cos(t)).toFixed(1),y=(r*Math.sin(t)).toFixed(1);s+=`<circle cx="${x}" cy="${y}" r="${pr.toFixed(1)}" fill="${a[i]?'var(--pro)':'var(--neu)'}" stroke="var(--particle-edge)" stroke-width=".7"/>`;if(pr>=4.5)s+=`<text x="${x}" y="${y}" font-size="${(pr*1.15).toFixed(1)}" fill="var(--particle-mark)" text-anchor="middle" dominant-baseline="central" font-weight="700">${a[i]?'+':'n'}</text>`}return s}
+const nucSVG=(p,n,label)=>`<svg viewBox="-36 -36 72 72" role="img" aria-label="${esc(label||`Nucleus with ${p} protons and ${n} neutrons`)}">${nucleus(p,n,27)}</svg>`;
+function specSVG(d,o={}){const iso=d.iso,As=iso.map(i=>i[0]),lo=Math.min(...As)-1,hi=Math.max(...As)+1,W=420,H=226,L=48,R=12,TP=14,BT=46,pw=W-L-R,ph=H-TP-BT;
+ const X=A=>L+(A-lo)/(hi-lo)*pw,Y=p=>TP+(1-p/100)*ph;let s='';
+ for(let p=0;p<=100;p+=10){const y=Y(p).toFixed(1);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="${p%50?'g1':'g2'}"/><text x="${L-6}" y="${y}" class="yt">${p}</text>`}
+ for(let A=lo;A<=hi;A++){const x=X(A).toFixed(1);s+=`<line x1="${x}" x2="${x}" y1="${TP+ph}" y2="${TP+ph+5}" class="ax"/><text x="${x}" y="${TP+ph+18}" class="xt">${A}</text>`}
+ s+=`<line x1="${L}" x2="${L}" y1="${TP}" y2="${TP+ph}" class="ax"/><line x1="${L}" x2="${W-R}" y1="${TP+ph}" y2="${TP+ph}" class="ax"/>`;
+ iso.forEach(([A,,p])=>{const x=X(A),h=Math.max(1.5,ph*p/100);s+=`<rect x="${(x-8).toFixed(1)}" y="${(TP+ph-h).toFixed(1)}" width="16" height="${h.toFixed(1)}" rx="2" class="bar"/>`;if(o.labels){const inside=h>ph-16;s+=`<text x="${x.toFixed(1)}" y="${(inside?TP+ph-h+14:TP+ph-h-6).toFixed(1)}" class="bl" ${inside?'style="fill:var(--accent-ink);font-size:9px"':''}>${o.count?(o.count[A]||0):fmtP(p)+'%'}</text>`}});
+ s+=`<text x="${L+pw/2}" y="${H-6}" class="at">Mass number (mass ÷ charge)</text><text transform="translate(12 ${TP+ph/2}) rotate(-90)" class="at">${o.ylab||'Percent abundance (%)'}</text>`;
+ const aria=o.aria||(`Mass spectrum${d.name?' of '+d.name:''}: peaks at mass numbers ${As.join(', ')}`+(o.labels&&!o.count?`, with abundances ${iso.map(i=>fmtP(i[2])+'%').join(', ')}`:''));
+ return `<svg class="spec" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg>`}
+
+/* MC widget */
+const mcOk=(q,v)=>v!=null&&!!q.o[v][1];
+function mc(el,q,key,get,set,onAns){const nm='mc-'+key;
+  el.innerHTML=`<fieldset class="mc"><legend>${q.q}</legend>${sshuf(q.o.length,key).map(i=>`<label class="opt"><input type="radio" name="${nm}" value="${i}" id="${nm}-${i}"><span>${q.o[i][0]}</span></label>`).join('')}<div class="row"><button class="btn sm" data-a="mc">Check answer</button></div><p class="fb" aria-live="polite"></p></fieldset>`;
+  const fb=$('.fb',el),show=i=>{const o=q.o[i];fb.className='fb '+(o[1]?'ok':'no');fb.textContent=(o[1]?'Correct. ':'Not quite. ')+(o[2]||'')};
+  const cur=get();if(cur!=null){const r=$(`input[value="${cur}"]`,el);if(r)r.checked=true;show(cur)}
+  $('[data-a=mc]',el).addEventListener('click',()=>{const r=$('input:checked',el);if(!r){fb.className='fb no';fb.textContent='Choose an answer first.';return}set(+r.value);save();show(+r.value);onAns&&onAns();refresh()})}
+function head(k,title,sub,mins){const i=MODS.findIndex(m=>m[0]===k);return `<div class="shead"><div class="t"><p class="eyebrow">${k==='fin'?'Module 6 · Lab report':k==='ext'?'Optional extension':'Module '+(i+1)} · ${mins} min</p><h2>${title}</h2><p class="muted say">${sub}</p></div><div class="row">${'speechSynthesis' in window?'<button class="btn ghost sm" data-speak>Read aloud</button>':''}<button class="btn ghost sm" data-reset="${k}">Reset</button></div></div>`}
+function mcList(prefix,qs,store,ids){return ids.map(i=>`<div data-mcq="${prefix}${i}"></div>`).join('')}
+function wireMcList(prefix,qs,store,ids){ids.forEach(i=>mc($(`[data-mcq="${prefix}${i}"]`),qs[i],prefix+i,()=>store[i],v=>{store[i]=v}))}
+
+/* ===== M1: same element, different mass ===== */
+const NC=[[6,7],[7,7],[6,8],[5,6],[6,6],[7,8]];
+const ncList=()=>short()?[0,1,2,3]:[0,1,2,3,4,5];
+const ncAns=i=>NC[i][0]===6?'same':'diff';
+const M1Q=[
+ {q:'Carbon-12, carbon-13, and carbon-14 are all carbon because each one has',o:[['6 protons',1,'The number of protons (atomic number) identifies the element.'],['6 neutrons',0,'Carbon-13 has 7 neutrons and carbon-14 has 8. Neutrons can vary.'],['the same mass number',0,'Their mass numbers are 12, 13, and 14.'],['the same number of particles in the nucleus',0,'The nucleus totals are 12, 13, and 14.']]},
+ {q:'Compared with a neutral carbon-12 atom, a neutral carbon-14 atom has',o:[['2 more neutrons, the same number of electrons, and the same charge (0)',1,'Isotopes differ only in neutrons. Neutral atoms of both have 6 electrons.'],['2 more electrons, so it has a charge of −2',0,'Electrons do not change between isotopes. Neutral carbon always has 6.'],['a charge of +2 because neutrons are positive',0,'Neutrons have no charge.'],['2 more protons',0,'Then it would be oxygen, not carbon.']]}];
+function V_m1(){const st=S.m1;return `<section>${head('m1','Same element, different mass','A quick refresher before you start the instrument: what makes atoms isotopes of the same element?','5')}
+ <div class="brief"><p class="eyebrow">Lab briefing</p><p class="say">Welcome to the isotope forensics lab, intern. Sealed samples will arrive all period. Isotopes of an element act the same in chemical reactions, so you can’t tell them apart with a chemical test. You will need a ${T('mass spectrometer')}. First, a warm-up.</p></div>
+ <div class="wide"><div class="card"><div class="row" style="justify-content:space-between"><h3>Sort the nuclei</h3>${LEG}</div>
+  <p class="say">The reference sample is <b>carbon-12</b> (6 protons, 6 neutrons). For each nucleus, decide: is it an ${T('isotope')} of carbon, or a different element?</p>
+  ${keyIdea('Count the red protons. Same number of protons means same element.')}
+  <div class="ncards">${ncList().map(i=>{const [p,n]=NC[i],pk=st.pick[i],ok=pk&&pk===ncAns(i);return `<div class="ncard ${pk?(ok?'ok':'no'):''}" data-nc="${i}">${nucSVG(p,n)}<span class="cnt">${p} p⁺ · ${n} n</span><div class="pick" role="group" aria-label="Classify nucleus ${i+1}"><button data-pk="same" aria-pressed="${pk==='same'}">Carbon isotope</button><button data-pk="diff" aria-pressed="${pk==='diff'}">Different element</button></div><span class="why ${pk?(ok?'fb ok':'fb no'):''}">${pk?(ok?(p===6?`Carbon-${p+n}: 6 protons, ${n} neutrons.`:`${p} protons makes it ${NM[p]}-${p+n}, not carbon.`):(p===6?'Count again: it has 6 protons.':`Count again: ${p} protons, not 6.`)):''}</span></div>`}).join('')}</div>
+ </div>
+ <div class="card"><h3>Check your thinking</h3>${mcList('m1q',M1Q,st.mc,[0,1])}
+  ${starter('“Two atoms are isotopes when…”')}${pro('m1','Isotopes behave the same in chemical reactions. Using electrons, explain why.')}</div></div></section>`}
+function wire_m1(){const st=S.m1;$$('[data-nc]').forEach(c=>{const i=+c.dataset.nc;$$('[data-pk]',c).forEach(b=>b.onclick=()=>{st.pick[i]=b.dataset.pk;save();show('m1')})});wireMcList('m1q',M1Q,st.mc,[0,1])}
+
+/* ===== M2: run the mass spectrometer ===== */
+const BS=[0.8,1,1.25,1.6],BN=['Weak','Medium','Strong','Very strong'];
+const BY=290,X0=330,STR=218,TOPY=14,DETB=280;
+const STAGES=[['Ionize','A beam of electrons knocks one electron off each atom. Each atom becomes a positive ion (+1 charge). Only charged particles can be steered by electric and magnetic fields.'],
+ ['Accelerate','Charged plates pull the positive ions into a fast, narrow beam. Every ion gets the same push, so the only difference between them is mass.'],
+ ['Deflect','A magnetic field bends each ion into a curved path. Lighter ions are easier to turn, so they curve more sharply. Heavier ions curve less.'],
+ ['Detect','Ions strike the detector. Where an ion lands tells its mass. How many ions land in each spot tells how common that isotope is.']];
+const radius=(A,d,B)=>{const As=d.iso.map(i=>i[0]),lo=Math.min(...As),hi=Math.max(...As),ref=(lo+hi)/2,span=Math.max(1,hi-lo);return (100+(A-ref)/span*32)/B};
+const M2Q=[
+ {q:'Why do chlorine-37 ions land farther from the magnet entrance than chlorine-35 ions?',o:[['They are heavier, so the magnetic field turns them less and their curve is wider.',1,'More mass means more resistance to turning, so the path bends less.'],['They have more electrons.',0,'Both are +1 ions with the same number of electrons. Only the neutrons differ.'],['They have a bigger charge.',0,'Every ion here has the same +1 charge.'],['The magnet attracts their extra protons.',0,'Both isotopes have 17 protons.']]},
+ {q:'You turn the magnet up from Medium to Strong. What happens to the ions?',o:[['They curve more sharply and land closer to the entrance.',1,'A stronger field bends every path more, so the curves get smaller.'],['They curve less and land farther away.',0,'That is what a weaker magnet does.'],['They split into more isotopes.',0,'The number of isotopes depends on the sample, not the magnet.'],['They become heavier.',0,'A magnet changes the path, not the mass.']]},
+ {q:'Why must atoms be turned into ions before they enter the magnet?',o:[['Only charged particles are pushed by electric and magnetic fields.',1,'A neutral atom would fly straight through without bending.'],['Ionizing makes the atoms heavier.',0,'Removing an electron makes the ion very slightly lighter.'],['Ionizing removes the neutrons.',0,'The nucleus is not changed.'],['Ions are easier to see.',0,'The detector counts ions because they carry charge, but the main reason is steering.']]}];
+const m2mc=()=>short()?[0,1]:[0,1,2];
+function instSVG(){const st=S.m2,hl=st.stage;const g=(n,inner)=>`<g class="st ${hl===n?'hl':''}">${inner}</g>`;
+ return `<svg class="inst" id="inst" viewBox="0 0 720 340" role="img" aria-label="Mass spectrometer model. Ions start in the ionizer at bottom left, are accelerated to the right, curve upward in the magnetic field, and land on the detector strip. Heavier ions make wider curves.">
+ <defs><clipPath id="magClip"><rect x="300" y="${TOPY}" width="410" height="${340-TOPY}"/></clipPath><pattern id="bdots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="17" cy="17" r="5" fill="none" stroke="var(--magdot)" stroke-width="1.4"/><circle cx="17" cy="17" r="1.6" fill="var(--magdot)"/></pattern></defs>
+ ${g(3,`<rect x="${X0}" y="${TOPY}" width="370" height="312" rx="10" class="box" style="fill:var(--mag)"/><rect x="${X0}" y="${TOPY}" width="370" height="312" rx="10" fill="url(#bdots)"/><text x="515" y="314" class="lb">3 Deflect (magnetic field)</text>`)}
+ <line x1="112" y1="${BY}" x2="${X0}" y2="${BY}" class="beam"/>
+ ${g(1,`<rect x="20" y="258" width="92" height="64" rx="8" class="box"/><text x="66" y="296" class="lbs">sample</text><text x="66" y="244" class="lb">1 Ionize</text><line x1="66" y1="200" x2="66" y2="226" stroke="var(--ele)" stroke-width="2" stroke-dasharray="2 4"/><circle cx="66" cy="212" r="5" fill="var(--ele)" stroke="var(--particle-edge)"/><text x="66" y="192" class="lbs">e⁻ beam ↓</text>`)}
+ ${g(2,`<rect x="136" y="256" width="68" height="68" rx="8" class="box" style="fill:none"/><line x1="152" y1="264" x2="152" y2="280" class="plate"/><line x1="152" y1="300" x2="152" y2="316" class="plate"/><line x1="188" y1="264" x2="188" y2="280" class="plate"/><line x1="188" y1="300" x2="188" y2="316" class="plate"/><text x="174" y="244" class="lb">2 Accelerate</text>`)}
+ ${g(4,`<rect x="304" y="${TOPY}" width="22" height="${DETB-TOPY}" rx="3" class="box det"/><text x="292" y="36" class="lb" style="text-anchor:end">4 Detect</text>`)}
+ <text x="120" y="90" class="lbs">Heavier ion</text><text x="120" y="108" class="lbs">= wider curve</text><text x="120" y="126" class="lbs">= lands higher</text>
+ <g id="tracks" clip-path="url(#magClip)"></g><g id="hits"></g><g id="hitl"></g><g id="ions"></g>
+ <text x="515" y="40" class="lbs">Magnet: ${BN[st.b]}</text>
+ </svg>`}
+function liveData(k){const d=SAMPLES[k],c=S.m2.cnt[k]||{},tot=d.iso.reduce((a,[A])=>a+(c[A]||0),0);return {tot,c,data:{name:d.name,iso:d.iso.map(([A,m])=>[A,m,tot?(c[A]||0)/tot*100:0])}}}
+function V_m2(){const st=S.m2,d=SAMPLES[st.sample];return `<section>${head('m2','Run the mass spectrometer','Fire a sample through the instrument and watch where each isotope lands. Click each stage to learn what it does.','8')}
+ <div class="wide"><div class="card"><div class="stage">${instSVG()}</div>
+  <div class="legend">${d.iso.map(([A],i)=>`<span><i class="swatch" style="background:${ISOC[i]}"></i>${d.sym}-${A} ions</span>`).join('')}<span class="caption">Separation is exaggerated so you can see it.</span></div>
+  <div class="stbtns" role="group" aria-label="Instrument stages">${STAGES.map(([n],i)=>`<button data-stage="${i+1}" aria-pressed="${st.stage===i+1}" class="${st.seen[i+1]?'seen':''}">${i+1}. ${n}</button>`).join('')}</div>
+  <p class="note say" id="stageInfo">${st.stage?`<b>${STAGES[st.stage-1][0]}:</b> ${STAGES[st.stage-1][1]}`:'Click a stage above to see what happens there.'}</p>
+  <div class="grid2"><label class="fld">Sample<select id="sampleSel">${['Cl','B','Mg'].map(k=>`<option value="${k}" ${st.sample===k?'selected':''}>${SAMPLES[k].name}</option>`).join('')}</select></label>
+   <label class="fld">Magnet strength: <b id="bOut">${BN[st.b]}</b><input type="range" id="bSl" min="0" max="3" step="1" value="${st.b}" aria-valuetext="${BN[st.b]}"></label></div>
+  <div class="row"><button class="btn" id="fire10" ${st.pred==null?'disabled':''}>Fire 10 ions</button><button class="btn ghost" id="fire50" ${st.pred==null?'disabled':''}>Fire 50 ions</button><span class="small muted" id="fireMsg" aria-live="polite">${st.pred==null?'Lock in your prediction first.':''}</span></div>
+  <p class="caption">Changing the magnet or the sample clears the detector strip. Your counts are kept.</p>
+ </div>
+ <div class="stack"><div class="card"><h3>Predict first</h3>
+  <p class="say">Chlorine has two isotopes, chlorine-35 and chlorine-37. Both become +1 ions. In the magnet, which one will curve <b>more sharply</b>?</p>
+  <div role="radiogroup" aria-label="Prediction">${[['Chlorine-35 (lighter)'],['Chlorine-37 (heavier)'],['Both curve the same']].map(([t],i)=>`<label class="opt"><input type="radio" name="pred" value="${i}" ${st.pred===i?'checked':''} ${st.pred!=null?'disabled':''}><span>${t}</span></label>`).join('')}</div>
+  ${st.pred==null?'<div class="row"><button class="btn sm" id="predGo">Lock in prediction</button></div>':''}<p class="fb" id="predFb">${predText()}</p></div>
+  <div class="card"><h3>Detector readout</h3><div id="live">${liveHTML()}</div></div></div></div>
+ <div class="grid2"><div class="card"><h3>Explain what you saw</h3>${mcList('m2q',M2Q,st.mc,m2mc())}</div>
+  <div class="card"><h3>Lab checklist</h3><ul class="small" style="margin:0;padding-left:20px;display:grid;gap:4px" id="m2check">${m2Checklist()}</ul>${pro('m2','Each ion gets the same push from the plates. Why does that matter for sorting the ions by mass?')}</div></div></section>`}
+function m2Checklist(){const st=S.m2,f=(st.fired.Cl||0),items=[[[1,2,3,4].every(i=>st.seen[i]),'Explore all four stages'],[st.pred!=null,'Lock in a prediction'],[f>=40,`Fire at least 40 chlorine ions (${Math.min(f,40)}/40)`],[Object.keys(st.bUsed).length>=2,'Fire ions with at least two magnet strengths'],[m2mc().every(i=>mcOk(M2Q[i],st.mc[i])),'Answer the questions']];return items.map(([ok,t])=>`<li>${ok?'<b style="color:var(--ok)">✓</b> ':''}${t}</li>`).join('')}
+function predText(){const st=S.m2;if(st.pred==null)return'';if((st.fired.Cl||0)<10)return 'Prediction locked. Fire at least 10 chlorine ions to test it.';
+ return st.pred===0?'Your prediction was correct: chlorine-35, the lighter isotope, made the tighter curve.':'The data says otherwise: chlorine-35, the lighter isotope, made the tighter curve. Heavier ions are harder to turn.'}
+function liveHTML(){const k=S.m2.sample,d=SAMPLES[k],L=liveData(k);if(!L.tot)return `<p class="muted">No ${d.name.toLowerCase()} ions detected yet. Fire some ions.</p>`;
+ return `${specSVG(L.data,{labels:true,count:L.c,aria:`Live spectrum of ${d.name} from ${L.tot} detected ions`})}
+ <div class="readout">${d.iso.map(([A,,p])=>`<div class="ro"><span>${d.sym}-${A}</span><b>${L.c[A]||0} ions</b><span>${fmtP((L.c[A]||0)/L.tot*100)}% · accepted ${fmtP(p)}%</span></div>`).join('')}</div>
+ <p class="caption">${L.tot} ions detected${S.m2.wall?`, ${S.m2.wall} hit the wall`:''}. The more ions you fire, the closer your percentages get to the accepted values.</p>`}
+let ions=[],raf=0,hitList=[];
+function stopIons(){if(raf)cancelAnimationFrame(raf);raf=0;ions=[];hitList=[]}
+function svgEl(t,a){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function drawTracks(){const st=S.m2,d=SAMPLES[st.sample],B=BS[st.b],tg=$('#tracks'),lg=$('#hitl');if(!tg)return;tg.innerHTML='';lg.innerHTML='';
+ d.iso.forEach(([A],i)=>{if(!hitList.some(h=>h.A===A))return;const r=radius(A,d,B);tg.appendChild(svgEl('path',{d:`M${X0},${BY} A${r},${r} 0 0 0 ${X0},${BY-2*r}`,class:'track',stroke:ISOC[i]}));
+  const y=BY-2*r;if(y>=TOPY){const t=svgEl('text',{x:298,y:y+4,class:'hitl',fill:ISOC[i]});t.textContent=d.sym+'-'+A;lg.appendChild(t)}})}
+function posAt(io){if(io.s<STR)return{x:112+io.s,y:BY};const th=(io.s-STR)/io.r,y=BY-io.r+io.r*Math.cos(th),x=X0+io.r*Math.sin(th);if(y<=TOPY)return{x,y:TOPY,end:'wall'};if(th>=PI)return{x:X0,y:BY-2*io.r,end:'land'};return{x,y}}
+function land(io,end){const st=S.m2,k=io.k;if(io.el)io.el.remove();st.fired[k]=(st.fired[k]||0)+1;
+ if(end==='wall'){st.wall=(st.wall||0)+1;return}
+ const c=st.cnt[k]=st.cnt[k]||{};c[io.A]=(c[io.A]||0)+1;hitList.push({A:io.A});const hg=$('#hits');if(hg)hg.appendChild(svgEl('rect',{x:306,y:(BY-2*io.r-1.5).toFixed(1),width:18,height:3,fill:ISOC[io.i],opacity:.7}))}
+function afterBatch(){save();drawTracks();const lv=$('#live');if(lv)lv.innerHTML=liveHTML();const pf=$('#predFb');if(pf)pf.textContent=predText();const ck=$('#m2check');if(ck)ck.innerHTML=m2Checklist();refresh()}
+function fire(n){const st=S.m2,k=st.sample,d=SAMPLES[k],B=BS[st.b];st.bUsed[st.b]=1;
+ for(let j=0;j<n;j++){let x=Math.random()*100,i=0;while(i<d.iso.length-1&&x>d.iso[i][2]){x-=d.iso[i][2];i++}const A=d.iso[i][0];ions.push({k,A,i,r:radius(A,d,B),s:-j*24,el:null})}
+ if(still()){ions.forEach(io=>land(io,BY-2*io.r<TOPY?'wall':'land'));ions=[];afterBatch();return}
+ if(!raf)raf=requestAnimationFrame(step)}
+function step(){const g=$('#ions');if(!g){stopIons();return}let active=false;
+ for(const io of ions){if(io.done)continue;active=true;io.s+=7;if(io.s<0)continue;
+  if(!io.el){io.el=svgEl('circle',{r:5,fill:ISOC[io.i],stroke:'var(--particle-edge)','stroke-width':1});g.appendChild(io.el)}
+  const p=posAt(io);if(p.end){io.done=true;land(io,p.end);if(hitList.length%5===0)drawTracks()}else{io.el.setAttribute('cx',p.x.toFixed(1));io.el.setAttribute('cy',p.y.toFixed(1))}}
+ if(active)raf=requestAnimationFrame(step);else{raf=0;ions=[];afterBatch()}}
+function wire_m2(){const st=S.m2;
+ $$('[data-stage]').forEach(b=>b.onclick=()=>{const n=+b.dataset.stage;st.stage=n;st.seen[n]=true;save();
+  $$('[data-stage]').forEach(x=>{x.setAttribute('aria-pressed',String(+x.dataset.stage===n));x.classList.toggle('seen',!!st.seen[+x.dataset.stage])});
+  const svg=$('#inst');if(svg){const groups=$$('g.st',svg);const order=[3,1,2,4];groups.forEach((gg,i)=>gg.classList.toggle('hl',order[i]===n))}
+  $('#stageInfo').innerHTML=`<b>${STAGES[n-1][0]}:</b> ${STAGES[n-1][1]}`;const ck=$('#m2check');if(ck)ck.innerHTML=m2Checklist();refresh()});
+ $('#sampleSel').onchange=e=>{stopIons();st.sample=e.target.value;save();show('m2')};
+ $('#bSl').oninput=e=>{stopIons();st.b=+e.target.value;save();show('m2');const s=$('#bSl');if(s)s.focus()};
+ const pg=$('#predGo');if(pg)pg.onclick=()=>{const r=$('input[name=pred]:checked');if(!r){$('#predFb').className='fb no';$('#predFb').textContent='Choose a prediction first.';return}st.pred=+r.value;save();show('m2')};
+ $('#fire10').onclick=()=>fire(10);$('#fire50').onclick=()=>fire(50);
+ wireMcList('m2q',M2Q,st.mc,m2mc())}
+
+/* ===== M3: read a mass spectrum ===== */
+const M3S=[{k:'Cl',oth:37},{k:'B',oth:10},{k:'Mg',oth:26},{k:'Ne',oth:22}];
+const m3List=()=>short()?['Cl','Mg']:['Cl','B','Mg','Ne'];
+const M3Q=[
+ {q:'On a mass spectrum, the height of a peak tells you',o:[['how common that isotope is (its percent abundance)',1,'Taller peak = more atoms of that isotope.'],['how heavy that isotope is',0,'Mass is read from the peak’s position on the horizontal axis.'],['how many protons the isotope has',0,'All isotopes of an element have the same number of protons.'],['how many electrons were removed',0,'Each ion lost one electron.']]},
+ {q:'Neon’s peak at mass 21 is barely visible. This means',o:[['neon-21 is rare: only about 0.3% of neon atoms',1,'A tiny peak means very few atoms of that isotope.'],['neon-21 is very light',0,'Its mass is 21, between the other two.'],['the peak is not neon',0,'All three peaks came from the neon sample.'],['the instrument made an error',0,'Small peaks are real. Rare isotopes produce small peaks.']]}];
+const m3mc=()=>short()?[0]:[0,1];
+function m3Ans(k){const d=SAMPLES[k],cfg=M3S.find(c=>c.k===k),top=d.iso.reduce((a,b)=>b[2]>a[2]?b:a);return {n:d.iso.length,top:top[0],topPct:top[2],oth:d.iso.find(i=>i[0]===cfg.oth)[2],othA:cfg.oth}}
+function V_m3(){const st=S.m3;return `<section>${head('m3','Read a mass spectrum','Each peak is one isotope. Its position gives the mass number, and its height gives the percent abundance. Read each spectrum carefully.','7')}
+ ${keyIdea('Find the peak, then read DOWN for the mass number and ACROSS (to the left axis) for the percent.')}
+ ${S.level===1?`<label class="row small"><input type="checkbox" id="lblTog" ${st.labels?'checked':''}> Show values on the bars (Beginning support)</label>`:''}
+ <div class="grid2">${m3List().map(k=>{const d=SAMPLES[k],a=m3Ans(k),s=st.st[k]=st.st[k]||{v:{},ok:{}};const F=[['n','How many isotopes?'],['top','Mass number of the most abundant isotope'],['topPct','Percent abundance of that isotope (%)'],['oth',`Percent abundance of ${d.sym}-${a.othA} (%)`]];
+  return `<div class="card" data-m3="${k}"><div class="row" style="justify-content:space-between"><h3>${d.name}</h3>${s.solved?'<span class="badge ok">Done</span>':''}</div>${specSVG(d,{labels:S.level===1&&st.labels})}
+  <div class="fields">${F.map(([f,l])=>`<label class="fld">${l}<input data-f="${f}" inputmode="decimal" autocomplete="off" value="${esc(s.v[f]||'')}" class="${s.ok[f]?'ok':''}" ${s.ok[f]?'disabled':''}></label>`).join('')}</div>
+  <div class="row"><button class="btn sm" data-c>Check</button></div><p class="fb ${s.solved?'ok':''}" data-fb>${s.solved?`Average atomic mass on the periodic table: ${d.pt}. You’ll see where it comes from in Module 4.`:''}</p></div>`}).join('')}</div>
+ <div class="card"><h3>What the peaks mean</h3>${mcList('m3q',M3Q,st.mc,m3mc())}${starter('“The tallest peak shows… because…”')}${pro('m3','Why can’t you read the percent abundance of neon-21 accurately from this graph? How could a scientist get a better value?')}</div></section>`}
+function wire_m3(){const st=S.m3,tol=S.level===1?3:2;const lt=$('#lblTog');if(lt)lt.onchange=()=>{st.labels=lt.checked;save();show('m3')};
+ m3List().forEach(k=>{const box=$(`[data-m3="${k}"]`),s=st.st[k],a=m3Ans(k);$$('[data-f]',box).forEach(i=>i.oninput=()=>{s.v[i.dataset.f]=i.value;i.classList.remove('no');save()});
+  $('[data-c]',box).onclick=()=>{const v=s.v,res={n:numv(v.n)===a.n,top:numv(v.top)===a.top,topPct:close(numv(v.topPct),a.topPct,tol),oth:close(numv(v.oth),a.oth,tol)};let msg='';
+   Object.entries(res).forEach(([f,ok])=>{const i=$(`[data-f="${f}"]`,box);i.classList.toggle('ok',ok);i.classList.toggle('no',!ok);if(ok){s.ok[f]=true;i.disabled=true}});
+   const fb=$('[data-fb]',box);if(Object.values(res).every(Boolean)){s.solved=true;save();show('m3');return}
+   if(!res.n)msg=k==='Ne'?'Look closely near mass 21. There is a very small peak.':'Count the bars: one bar for each isotope.';
+   else if(!res.top)msg='The most abundant isotope has the tallest bar. Read the number under it.';
+   else if(!res.topPct||!res.oth)msg=(numv(v.topPct)<1||numv(v.oth)<1)&&(numv(v.topPct)>0)?'Give the answer as a percent (for example 76), not a decimal.':'Follow the top of the bar straight across to the left axis. Each gridline is 10%.';
+   fb.className='fb no';fb.textContent=msg;save()}});
+ wireMcList('m3q',M3Q,st.mc,m3mc())}
+
+/* ===== M4: from spectrum to atomic mass ===== */
+const m4List=()=>short()?['Cl']:['Cl','B'];
+const M4Q=[
+ {q:'A student says chlorine’s average atomic mass should be 35 because chlorine-35 is the most common isotope. What is wrong with this reasoning?',o:[['The average includes every isotope, weighted by abundance. The 24% chlorine-37 pulls the average up to 35.45.',1,'The most common isotope has the biggest effect, but it is not the whole answer.'],['Nothing. The average atomic mass always equals the most common isotope’s mass.',0,'Then chlorine would be listed as 35, not 35.45.'],['It should be 37, because heavier isotopes count more.',0,'Abundance, not heaviness, decides how much each isotope counts.'],['It should be 36, the middle of 35 and 37.',0,'36 is the simple average. That only works when abundances are equal.']]},
+ {q:'Can you find a single chlorine atom with a mass of 35.45 u?',o:[['No. 35.45 is an average. Each atom is either chlorine-35 or chlorine-37.',1,'Just as no family has 2.5 children, no atom has the average mass.'],['Yes. Most chlorine atoms have this mass.',0,'Every atom is one isotope or the other.'],['Yes. Some atoms have part of a neutron.',0,'Neutrons come only in whole numbers.'],['No, because electrons add 0.45 u.',0,'Electrons are far too light to account for that.']]}];
+const m4mc=()=>short()?[0]:[0,1];
+const r3=x=>Math.round(x*1000)/1000;
+function V_m4(){const st=S.m4;return `<section>${head('m4','From spectrum to atomic mass','Use the isotope masses and the abundances from the spectrum to calculate a weighted average. Then compare it with the periodic table.','8')}
+ ${keyIdea('Weighted average = (mass × decimal abundance) + (mass × decimal abundance). Decimal = percent ÷ 100.')}
+ ${S.level<=2?`<div class="note say"><b>Worked example (a made-up element):</b> isotope 20 u at 90% and isotope 22 u at 10%. (20 × 0.90) + (22 × 0.10) = 18.0 + 2.2 = <b>20.2 u</b>. The answer is close to 20 because that isotope is more common.</div>`:''}
+ ${m4List().map(k=>{const d=SAMPLES[k],s=st.st[k]=st.st[k]||{v:{},ok:{}},avg=avgOf(d);return `<div class="wide" data-m4="${k}"><div class="card"><div class="row" style="justify-content:space-between"><h3>${d.name}</h3>${s.solved?'<span class="badge ok">Solved</span>':''}</div>
+  <div class="tablewrap"><table><thead><tr><th>Isotope</th><th>Isotopic mass (u)</th><th>Abundance (%)</th><th>Decimal</th><th>Mass × decimal</th></tr></thead><tbody>
+  ${d.iso.map(([A,m,p],i)=>`<tr><td><i class="swatch" style="background:${ISOC[i]}"></i>${d.sym}-${A}</td><td>${m}</td><td>${p}</td><td><input data-f="d${i}" inputmode="decimal" aria-label="${d.sym}-${A} decimal abundance" value="${esc(s.v['d'+i]||'')}" class="${s.ok['d'+i]?'ok':''}" ${s.ok['d'+i]?'disabled':''}></td><td><input data-f="p${i}" inputmode="decimal" aria-label="${d.sym}-${A} mass times decimal" value="${esc(s.v['p'+i]||'')}" class="${s.ok['p'+i]?'ok':''}" ${s.ok['p'+i]?'disabled':''}></td></tr>`).join('')}
+  <tr><td colspan="4" style="text-align:right"><b>Average atomic mass (sum)</b></td><td><input data-f="sum" inputmode="decimal" aria-label="${d.name} average atomic mass" value="${esc(s.v.sum||'')}" class="${s.ok.sum?'ok':''}" ${s.ok.sum?'disabled':''}></td></tr></tbody></table></div>
+  <div class="row"><button class="btn sm" data-c>Check</button>${hintsOn()?'<button class="btn ghost sm" data-h>Hint</button>':''}</div><p class="fb ${s.solved?'ok':''}" data-fb>${s.solved?`${r3(avg).toFixed(2)} u matches the periodic table value of ${d.pt}.`:''}</p></div>
+  <div class="card alt">${specSVG(d,{labels:true})}${s.solved?balance(d):'<p class="caption">Solve the table to place the average on the mass line.</p>'}</div></div>`}).join('')}
+ <div class="card"><h3>Common mix-ups</h3>${mcList('m4q',M4Q,st.mc,m4mc())}${starter('“The average is closer to ___ because…”')}${pro('m4','Boron’s average (10.81) is closer to 11, but chlorine’s (35.45) is closer to 35. Explain both with one rule.')}</div></section>`}
+function balance(d){const ms=d.iso.map(i=>i[1]),lo=Math.floor(Math.min(...ms))-.5,hi=Math.ceil(Math.max(...ms))+.5,avg=avgOf(d),simple=ms.reduce((a,b)=>a+b,0)/ms.length,X=m=>30+(m-lo)/(hi-lo)*360;
+ let s=`<line x1="20" x2="400" y1="70" y2="70" stroke="var(--muted)" stroke-width="1.5"/>`;
+ d.iso.forEach(([A,m,p],i)=>{const r=4+Math.sqrt(p)*2;s+=`<circle cx="${X(m).toFixed(1)}" cy="${(70-r).toFixed(1)}" r="${r.toFixed(1)}" fill="${ISOC[i]}" opacity=".85"/><text x="${X(m).toFixed(1)}" y="88" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">${d.sym}-${A}</text>`});
+ s+=`<line x1="${X(avg).toFixed(1)}" x2="${X(avg).toFixed(1)}" y1="70" y2="96" stroke="var(--accent)" stroke-width="2"/><path d="M${X(avg).toFixed(1)},94 l-7,12 h14 z" fill="var(--accent)"/><text x="${X(avg).toFixed(1)}" y="122" font-size="12" font-weight="700" fill="var(--accent)" text-anchor="middle">weighted average ${avg.toFixed(2)}</text>`;
+ s+=`<line x1="${X(simple).toFixed(1)}" x2="${X(simple).toFixed(1)}" y1="14" y2="70" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="${X(simple).toFixed(1)}" y="10" font-size="10" fill="var(--muted)" text-anchor="middle">simple average ${simple.toFixed(2)}</text>`;
+ return `<svg viewBox="0 0 420 130" style="width:100%;max-width:440px" role="img" aria-label="Mass line: the weighted average ${avg.toFixed(2)} sits closer to the more abundant isotope than the simple average ${simple.toFixed(2)}">${s}</svg><p class="caption">Circle size shows abundance. The weighted average is pulled toward the more common isotope.</p>`}
+function wire_m4(){const st=S.m4;m4List().forEach(k=>{const d=SAMPLES[k],box=$(`[data-m4="${k}"]`),s=st.st[k],avg=avgOf(d);
+ $$('[data-f]',box).forEach(i=>i.oninput=()=>{s.v[i.dataset.f]=i.value;i.classList.remove('no');save()});
+ $('[data-c]',box).onclick=()=>{const v=s.v,res={};let msg='';
+  d.iso.forEach(([A,m,p],i)=>{res['d'+i]=close(numv(v['d'+i]),p/100,.0006);res['p'+i]=close(numv(v['p'+i]),m*p/100,.02)});res.sum=close(numv(v.sum),avg,.02);
+  Object.entries(res).forEach(([f,ok])=>{const i=$(`[data-f="${f}"]`,box);i.classList.toggle('ok',ok);i.classList.toggle('no',!ok);if(ok){s.ok[f]=true;i.disabled=true}});
+  const fb=$('[data-fb]',box);if(Object.values(res).every(Boolean)){s.solved=true;save();show('m4');return}
+  const bd=d.iso.findIndex(([A,m,p],i)=>!res['d'+i]);
+  if(bd>=0)msg=close(numv(v['d'+bd]),d.iso[bd][2],.01)?'That is still a percent. Divide by 100 to get the decimal.':'Decimal abundance = percent ÷ 100.';
+  else if(d.iso.some((x,i)=>!res['p'+i]))msg='Multiply each isotopic mass by its decimal abundance.';
+  else msg=close(numv(v.sum),d.iso.reduce((a,x)=>a+x[1],0)/d.iso.length,.02)?'That is the simple average. Add the products in the last column instead.':'Add the products in the last column.';
+  fb.className='fb no';fb.textContent=msg;save()};
+ const hb=$('[data-h]',box);if(hb)hb.onclick=()=>{s.h=Math.min(3,(s.h||0)+1);const H=[`Start with the decimals: ${d.iso[0][2]} ÷ 100 = ${d.iso[0][2]/100}.`,`Then multiply: ${d.iso[0][1]} × ${d.iso[0][2]/100} = ${r3(d.iso[0][1]*d.iso[0][2]/100)}.`,`Finally add the two products. The answer should be close to ${d.pt}.`];const fb=$('[data-fb]',box);fb.className='fb';fb.innerHTML=`<span class="hint" style="display:inline-block">Hint ${s.h} of 3: ${H[s.h-1]}</span>`;save()}});
+ wireMcList('m4q',M4Q,st.mc,m4mc())}
+
+/* ===== M5: forensics cases ===== */
+const CASES=[
+ {k:'A',t:'Case 1 · The unlabeled sample',intro:'A sample arrived with its label torn off. The mass spectrometer produced this spectrum. Which element is it?',fig:()=>specSVG(SAMPLES.UNK,{labels:true,aria:'Unknown sample spectrum: peaks at mass 63 (69.15%) and mass 65 (30.85%)'}),
+  steps:[{t:'num',id:'est',l:'Estimate the average atomic mass using the mass numbers (u)',ans:63.62,tol:.1},
+   {t:'mc',id:'el',q:{q:'Which element matches this spectrum?',o:[['Copper (periodic table: 63.55)',1,'Copper’s two natural isotopes are copper-63 and copper-65.'],['Zinc (65.38)',0,'Zinc’s average is higher than 65, but this sample’s average is about 63.6.'],['Nickel (58.69)',0,'Nickel is far too light.'],['Gallium (69.72)',0,'Gallium is far too heavy.']]}}],
+  h:['Use the mass numbers as the masses: 63 and 65.','Convert to decimals: 0.6915 and 0.3085.','(63 × 0.6915) + (65 × 0.3085) = 43.56 + 20.05 = 63.6. Now find the element with that average atomic mass.'],
+  done:'Copper. Every element has its own isotope fingerprint, so a spectrum can identify a sample.'},
+ {k:'B',t:'Case 2 · Natural or tampered?',intro:'Sample 7B is labeled “natural boron.” Natural boron is about 19.9% boron-10 and 80.1% boron-11 (average 10.81 u). Here is the spectrum of Sample 7B. Isotopic masses: B-10 = 10.013 u, B-11 = 11.009 u.',fig:()=>specSVG(SAMPLES.BENR,{labels:true,aria:'Sample 7B spectrum: boron-10 95%, boron-11 5%'}),
+  steps:[{t:'num',id:'avg',l:'Average atomic mass of Sample 7B (u)',ans:10.06,tol:.02,simple:10.51},
+   {t:'mc',id:'nat',q:{q:'Is Sample 7B natural boron?',o:[['No. It has far more boron-10 than natural boron, so it has been enriched.',1,'Its average (10.06 u) is much lower than natural boron’s 10.81 u.'],['Yes. Both peaks are boron isotopes, so it must be natural.',0,'The isotopes are right, but the amounts are not natural.'],['No. It contains a different element.',0,'Both peaks, at 10 and 11, are boron isotopes.'],['Yes. Its average is between 10 and 11.',0,'Any boron sample falls between 10 and 11. Natural boron is specifically 10.81.']]}}],
+  h:['Convert to decimals: 0.950 and 0.050.','(10.013 × 0.950) + (11.009 × 0.050) = 9.512 + 0.550.','Compare your answer with 10.81 for natural boron.'],
+  done:'Enriched boron-10 is real. It is used in nuclear reactor control rods because boron-10 absorbs neutrons. Unusual isotope ratios are evidence that a sample was processed.'},
+ {k:'C',t:'Case 3 · The missing abundance',intro:'A gallium sample has two isotopes, gallium-69 and gallium-71. The spectrum got smudged, but the measured average atomic mass is 69.8 u. Using the mass numbers as the masses, find the abundance of each isotope.',fig:()=>'',
+  steps:[{t:'num',id:'x',l:'x = decimal abundance of Ga-71',ans:.4,tol:.001},{t:'num',id:'p71',l:'Ga-71 (%)',ans:40,tol:.1},{t:'num',id:'p69',l:'Ga-69 (%)',ans:60,tol:.1}],
+  h:['Let x be the decimal abundance of Ga-71. Then Ga-69 is 1 − x.','69(1 − x) + 71x = 69.8, so 69 + 2x = 69.8.','2x = 0.8, so x = 0.4. Then convert both abundances to percents.'],
+  done:'Ga-69 is 60% and Ga-71 is 40%. Natural gallium really is about 60.1% gallium-69 and 39.9% gallium-71.'}];
+const caseList=()=>short()?['A','B']:['A','B','C'];
+const caseSolved=c=>{const s=S.m5.st[c.k]||{};return c.steps.every(p=>p.t==='mc'?mcOk(p.q,(s.mc||{})[p.id]):(s.ok||{})[p.id])};
+function V_m5(){return `<section>${head('m5','Forensics cases','Use isotope evidence to solve each case. Hints are available if you get stuck.','7')}
+ ${CASES.filter(c=>caseList().includes(c.k)).map(c=>{const s=S.m5.st[c.k]=S.m5.st[c.k]||{v:{},ok:{},mc:{},h:0},nums=c.steps.filter(p=>p.t==='num'),solved=caseSolved(c);
+  return `<div class="card" data-case="${c.k}"><div class="row" style="justify-content:space-between"><h3>${c.t}</h3>${solved?'<span class="badge ok">Case closed</span>':''}</div>
+  <div class="${c.fig()?'wide':''}">${c.fig()?`<div>${c.fig()}</div>`:''}<div class="stack"><p class="say">${c.intro}</p>
+  ${c.k==='C'&&S.level<=3?`<p class="eq">69(1 − x) + 71x = 69.8</p>${S.level<=2?'<p class="eq">69 − 69x + 71x = 69.8 → 69 + 2x = 69.8</p>':''}`:''}
+  <div class="fields">${nums.map(p=>`<label class="fld">${p.l}<input data-f="${p.id}" inputmode="decimal" autocomplete="off" value="${esc(s.v[p.id]||'')}" class="${s.ok[p.id]?'ok':''}" ${s.ok[p.id]?'disabled':''}></label>`).join('')}</div>
+  <div class="row"><button class="btn sm" data-c>Check</button>${hintsOn()?'<button class="btn ghost sm" data-h>Hint</button>':''}</div><p class="fb" data-fb></p>
+  ${c.steps.filter(p=>p.t==='mc').map(p=>`<div data-cmc="${p.id}"></div>`).join('')}
+  ${solved?`<div class="note ok say">${c.done}</div>`:''}</div></div></div>`}).join('')}
+ <div class="card">${starter('“The evidence shows the sample is… because the isotope data…”')}${pro('m5','A detective finds that two samples of lead have different isotope ratios. What could that tell them?')}<p class="small muted">Case notes: in real labs, isotope ratios help trace food origins, date rocks, and detect nuclear materials.</p></div></section>`}
+function wire_m5(){caseList().forEach(k=>{const c=CASES.find(x=>x.k===k),box=$(`[data-case="${k}"]`),s=S.m5.st[k];
+ c.steps.filter(p=>p.t==='mc').forEach(p=>mc($(`[data-cmc="${p.id}"]`,box),p.q,'m5'+k+p.id,()=>s.mc[p.id],v=>{s.mc[p.id]=v},()=>{if(caseSolved(c))show('m5')}));
+ $$('[data-f]',box).forEach(i=>i.oninput=()=>{s.v[i.dataset.f]=i.value;i.classList.remove('no');save()});
+ $('[data-c]',box).onclick=()=>{const fb=$('[data-fb]',box);let bad=null;c.steps.filter(p=>p.t==='num').forEach(p=>{const i=$(`[data-f="${p.id}"]`,box),ok=close(numv(s.v[p.id]),p.ans,p.tol);i.classList.toggle('ok',ok);i.classList.toggle('no',!ok);if(ok){s.ok[p.id]=true;i.disabled=true}else if(!bad)bad=p});
+  save();if(!bad){if(caseSolved(c)){show('m5');return}fb.className='fb ok';fb.textContent='Calculation correct. Now answer the question below.';refresh();return}
+  fb.className='fb no';fb.textContent=bad.simple&&close(numv(s.v[bad.id]),bad.simple,.02)?'That is the simple average. Weight each mass by its abundance.':bad.id==='x'&&close(numv(s.v.x),.6,.001)?'0.6 is gallium-69. x is the abundance of gallium-71.':bad.id==='p69'?'The two abundances must add to 100%.':bad.id==='p71'?'Convert x to a percent: multiply by 100.':'Not quite. Try a hint.'};
+ const hb=$('[data-h]',box);if(hb)hb.onclick=()=>{s.h=Math.min(3,s.h+1);const fb=$('[data-fb]',box);fb.className='fb';fb.innerHTML=`<span class="hint" style="display:inline-block">Hint ${s.h} of 3: ${c.h[s.h-1]}</span>`;save()}})}
+
+/* ===== EXT: unstable isotopes ===== */
+const EXI=[['Carbon-14',6,8,'r'],['Nitrogen-14',7,7,'s'],['Sodium-24',11,13,'r'],['Calcium-40',20,20,'s']];
+const EXQ={q:'Why are some isotopes radioactive?',o:[['Their nuclei have an unstable combination of neutrons and protons.',1,'Too many or too few neutrons for the number of protons makes a nucleus unstable.'],['They have extra electrons.',0,'Radioactivity comes from the nucleus, not the electrons.'],['They are ions.',0,'Charge has nothing to do with nuclear stability.'],['They are heavier than the average atomic mass.',0,'Many heavy isotopes are stable, for example chlorine-37.']]};
+function bandSVG(){const X=z=>36+z*19,Y=n=>282-n*9.6;let s='';
+ for(let z=0;z<=20;z+=5)s+=`<line x1="${X(z)}" x2="${X(z)}" y1="${Y(0)}" y2="${Y(28)}" stroke="var(--line)" stroke-width=".7"/><text x="${X(z)}" y="${Y(0)+16}" font-size="11" fill="var(--muted)" text-anchor="middle">${z}</text>`;
+ for(let n=0;n<=28;n+=4)s+=`<line x1="${X(0)}" x2="${X(20.5)}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)" stroke-width=".7"/><text x="${X(0)-6}" y="${Y(n)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${n}</text>`;
+ s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(20.5)}" y2="${Y(20.5)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${X(19)}" y="${Y(18)+14}" font-size="10" fill="var(--muted)" text-anchor="middle">N = Z</text>`;
+ for(const z in STABLE)STABLE[z].forEach(A=>{const n=A-z;s+=`<rect x="${X(+z)-5}" y="${Y(n)-4.5}" width="10" height="9" rx="1.5" fill="var(--accent)" opacity=".8"/>`});
+ EXI.forEach(([nm,z,n],i)=>{if(S.ext.cls[i])s+=`<circle cx="${X(z)}" cy="${Y(n)}" r="8" fill="none" stroke="${ISOC[i%3]}" stroke-width="2.6"/><text x="${i%2?X(z)+12:X(z)-12}" y="${i%2?Y(n)+16:Y(n)-10}" text-anchor="${i%2?'start':'end'}" font-size="11" font-weight="700" fill="${ISOC[i%3]}">${nm}</text>`});
+ s+=`<text x="${X(10)}" y="316" font-size="11" fill="var(--muted)" text-anchor="middle">Protons (Z)</text><text transform="translate(10 ${Y(14)}) rotate(-90)" font-size="11" fill="var(--muted)" text-anchor="middle">Neutrons (N)</text>`;
+ return `<svg class="band" viewBox="0 0 440 322" role="img" aria-label="Band of stability for elements 1 to 20: stable isotopes (squares) lie on or just above the line N = Z.">${s}</svg>`}
+function V_ext(){const st=S.ext;return `<section>${head('ext','Unstable isotopes','Not every isotope lasts forever. Some are '+T('radioactive')+'. Use the band of stability to decide which isotopes are stable.','5')}
+ <div class="grid2"><div class="card"><h3>Band of stability (elements 1–20)</h3>${bandSVG()}<p class="caption">Squares are stable isotopes. For light elements they sit close to the line where neutrons = protons.</p></div>
+ <div class="card"><h3>Stable or radioactive?</h3><p class="say">Check each isotope’s position on the chart. If it lands on a square, it is stable.</p>
+  <div class="ncards">${EXI.map(([nm,z,n,a],i)=>{const pk=st.cls[i],ok=pk===a;return `<div class="ncard ${pk?(ok?'ok':'no'):''}" data-ex="${i}"><b>${nm}</b><span class="cnt">${z} p⁺ · ${n} n · N/Z = ${(n/z).toFixed(2)}</span><div class="pick"><button data-pk="s" aria-pressed="${pk==='s'}">Stable</button><button data-pk="r" aria-pressed="${pk==='r'}">Radioactive</button></div><span class="why ${pk?(ok?'fb ok':'fb no'):''}">${pk?(ok?(a==='s'?'On the band: stable.':'Off the band: radioactive.'):'Look again at the chart.'):''}</span></div>`}).join('')}</div>
+  <div data-exmc></div></div></div>
+ <div class="card"><h3>Carbon dating</h3><p class="say">Reference Table N lists the ${T('half-life')} of carbon-14 as 5715 years. A wooden tool has 25% of its original carbon-14 left. How old is it?</p>
+  <div class="row"><label class="fld" style="max-width:220px">Age (years)<input id="dateIn" inputmode="decimal" value="${esc(st.date)}" class="${st.dok?'ok':''}" ${st.dok?'disabled':''}></label><button class="btn sm" id="dateGo">Check</button></div>
+  <p class="fb ${st.dok?'ok':''}" id="dateFb">${st.dok?'100% → 50% → 25% is 2 half-lives. 2 × 5715 = 11,430 years.':''}</p></div></section>`}
+function wire_ext(){const st=S.ext;$$('[data-ex]').forEach(c=>{const i=+c.dataset.ex;$$('[data-pk]',c).forEach(b=>b.onclick=()=>{st.cls[i]=b.dataset.pk;save();show('ext')})});
+ mc($('[data-exmc]'),EXQ,'extq',()=>st.mc,v=>{st.mc=v});
+ $('#dateIn').oninput=e=>{st.date=e.target.value;save()};
+ $('#dateGo').onclick=()=>{const v=numv(st.date),f=$('#dateFb');if(close(v,11430,40)||close(v,11460,1)){st.dok=true;save();show('ext');refresh();return}f.className='fb no';f.textContent=close(v,5715,1)?'That is one half-life (50% left). 25% left takes another one.':close(v,1429,2)?'Count the half-lives: 100% → 50% → 25%.':'How many times must the amount be cut in half to reach 25%?'}}
+
+/* ===== M6: lab report & assessment ===== */
+const FQ=[
+ {s:'SPEC',t:'mc',q:'In a mass spectrometer, atoms are first turned into ions because',o:[['only charged particles are deflected by a magnetic field',1],['ions are heavier than atoms',0],['ionizing separates the isotopes',0],['the detector can only count neutrons',0]],exp:'A magnetic field pushes on moving charges. Neutral atoms would pass straight through.'},
+ {s:'SPEC',t:'mc',q:'Ions of magnesium-24, magnesium-25, and magnesium-26 enter the magnet with the same charge and speed. Which isotope makes the widest curve?',o:[['Magnesium-26',1],['Magnesium-24',0],['Magnesium-25',0],['They all curve the same',0]],exp:'The heaviest ion is the hardest to turn, so it makes the widest curve.'},
+ {s:'SPEC',t:'mc',q:'If the magnet in a mass spectrometer is made stronger, the ions will',o:[['curve more sharply',1],['curve less',0],['travel in a straight line',0],['gain mass',0]],exp:'A stronger field bends every path more.'},
+ {s:'READ',t:'num',fig:'Si',q:'The mass spectrum of silicon is shown. How many isotopes of silicon does it show?',ans:3,tol:0,exp:'There are three peaks: 28, 29, and 30.'},
+ {s:'READ',t:'num',fig:'Si',q:'Using the same silicon spectrum, what is the mass number of the most abundant isotope?',ans:28,tol:0,exp:'The tallest peak is at 28 (about 92%).'},
+ {s:'READ',t:'mc',q:'On a mass spectrum, the height of each peak represents',o:[['the percent abundance of that isotope',1],['the mass of that isotope',0],['the number of protons',0],['the charge of the ion',0]],exp:'Position = mass; height = how common the isotope is.'},
+ {s:'CALC',t:'mc',q:'Which pair of atoms are isotopes of the same element?',o:[['chlorine-35 and chlorine-37',1],['carbon-14 and nitrogen-14',0],['argon-40 and calcium-40',0],['oxygen-16 and fluorine-19',0]],exp:'Isotopes share the same number of protons. Both chlorine atoms have 17.'},
+ {s:'CALC',t:'num',q:'An element has two isotopes: 6.015 u (7.59%) and 7.016 u (92.41%). Calculate its average atomic mass to two decimal places.',ans:6.94,tol:.02,simple:6.52,exp:'(6.015 × 0.0759) + (7.016 × 0.9241) = 0.457 + 6.483 = 6.94 u (lithium).'},
+ {s:'CALC',t:'mc',q:'Rubidium has two natural isotopes, rubidium-85 and rubidium-87. Its average atomic mass is 85.47 u. Which isotope is more abundant?',o:[['Rubidium-85',1],['Rubidium-87',0],['They are equally abundant',0],['It cannot be determined',0]],exp:'85.47 is much closer to 85, so rubidium-85 is more common (about 72%).'},
+ {s:'CALC',t:'mc',q:'Natural lithium has an average atomic mass of 6.94 u. A lab sample of lithium has an average of 6.20 u. The sample most likely',o:[['has been enriched in lithium-6',1],['has been enriched in lithium-7',0],['contains no lithium-7 at all',0],['is natural lithium',0]],exp:'A lower average means more of the lighter isotope, lithium-6. Pure lithium-6 would be about 6.02 u, so some lithium-7 is still present.'}];
+const SK={SPEC:'How a mass spectrometer works',READ:'Reading mass spectra',CALC:'Isotopes and average atomic mass'};
+const REVIEW={SPEC:'Review Module 2: ionize, accelerate, deflect, detect. Heavier ions curve less.',READ:'Review Module 3: peak position = mass number, peak height = percent abundance.',CALC:'Review Modules 1, 4, and 5: isotopes share protons. Weight each mass by its decimal abundance.'};
+function gradeQ(q,a){if(a==null||a==='')return false;if(q.t==='mc')return !!q.o[a][1];return close(numv(a),q.ans,q.tol)}
+function V_fin(){const f=S.fin,res=f.res;return `<section>${head('fin','Lab report and assessment','10 questions. Answers are checked when you submit. Number answers allow reasonable rounding.','5')}
+ <div class="card" id="finRep" ${res?'':'hidden'}>${res?finReport():''}</div>
+ <div class="stack" id="finList">${FQ.map((q,i)=>{const a=f.ans[i],lock=res&&(!f.retry||res[i]),stc=lock&&res?(res[i]?'ok':'no'):'';
+  return `<div class="fq ${stc}" id="fq${i}"><div class="qh"><span><span class="qn">${i+1}.</span> <b>${q.q}</b></span><span class="badge ${stc}">${stc==='ok'?'Correct':stc==='no'?'Incorrect':SK[q.s]}</span></div>
+  ${q.fig?`<div style="max-width:360px">${specSVG(SAMPLES[q.fig])}</div>`:''}
+  ${q.t==='mc'?`<div>${sshuf(q.o.length,'f'+i).map(j=>`<label class="opt"><input type="radio" name="fq${i}" data-fq="${i}" value="${j}" ${a===j?'checked':''} ${lock?'disabled':''}><span>${q.o[j][0]}</span></label>`).join('')}</div>`:`<label class="fld" style="max-width:220px">Answer<input data-fq="${i}" inputmode="decimal" value="${esc(a==null?'':a)}" ${lock?'disabled':''} aria-label="Answer to question ${i+1}"></label>`}
+  ${stc==='no'&&!f.retry?`<div class="exp"><b>Answer:</b> ${q.t==='mc'?q.o.find(o=>o[1])[0]:q.ans}. ${esc(q.exp)}${q.simple&&close(numv(a),q.simple,.02)?' (You found the simple average. Weight each mass by its abundance.)':''}</div>`:''}</div>`}).join('')}</div>
+ <div class="row"><button class="btn" id="finSub" ${res&&!f.retry?'disabled':''}>${f.retry?'Submit retry':'Submit assessment'}</button><p class="fb" id="finFb"></p></div></section>`}
+function mastery(c){return c>=9?'Expert investigator':c>=7?'Lab ready':c>=5?'Developing':'Needs review'}
+function finReport(){const f=S.fin,res=f.res,c=res.filter(Boolean).length;const sk=Object.keys(SK).map(k=>{const idx=FQ.map((q,i)=>q.s===k?i:-1).filter(i=>i>=0),o=idx.filter(i=>res[i]).length;return[k,o,idx.length]});
+ return `<div class="row" style="justify-content:space-between"><div><p class="eyebrow">Results</p><p class="scoreline">${c} / 10 · ${c*10}%</p><p><span class="badge ${c>=7?'ok':'no'}">${mastery(c)}</span>${f.first!=null?` <span class="small muted">First-try score: ${f.first}/10</span>`:''}</p></div>${res.some(r=>!r)&&!f.retry?'<button class="btn" id="finRetry">Retry missed questions</button>':''}</div>
+ <div class="tablewrap"><table><thead><tr><th>Skill</th><th>Correct</th><th>Mastery</th></tr></thead><tbody>${sk.map(([k,o,n])=>`<tr><td style="text-align:left">${SK[k]}</td><td>${o} / ${n}</td><td><span class="badge ${o===n?'ok':'no'}">${o===n?'Mastered':'Review'}</span></td></tr>`).join('')}</tbody></table></div>
+ ${sk.some(([,o,n])=>o<n)?`<div class="note"><b>Recommended review:</b><br>${sk.filter(([,o,n])=>o<n).map(([k])=>REVIEW[k]).join('<br>')}</div>`:'<p class="fb ok">All skills mastered.</p>'}
+ <div class="qchips">${res.map((r,i)=>`<button class="${r?'ok':'no'}" data-goto="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
+ <label class="fld" style="max-width:320px" for="finName">Your name (optional)<input id="finName" value="${esc(f.name||'')}" autocomplete="off"></label>
+ <div class="row"><button class="btn ghost" id="finCopy">Copy results</button>${window.self===window.top?'<button class="btn ghost" id="finPrint">Print results</button>':''}<span class="small" id="finMsg" aria-live="polite"></span></div><textarea id="finText" readonly aria-label="Results summary"></textarea>`}
+function summary(){const f=S.fin,res=f.res||[],c=res.filter(Boolean).length;return `Isotope Investigator: lab report\nName: ${f.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${['','Beginning','Developing','Approaching','Proficient'][S.level]}\n\nModules\n${MODS.filter(m=>m[0]!=='fin'&&(m[0]!=='ext'||S.mode===45)).map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nScore: ${c}/10 (${c*10}%)${f.first!=null?` · first try ${f.first}/10`:''}\nMastery: ${mastery(c)}\n${Object.keys(SK).map(k=>{const idx=FQ.map((q,i)=>q.s===k?i:-1).filter(i=>i>=0);return `• ${SK[k]}: ${idx.filter(i=>res[i]).length}/${idx.length}`}).join('\n')}\nMissed: ${res.map((r,i)=>r?null:i+1).filter(Boolean).join(', ')||'none'}${S.fin.res&&(S.m2.fired.Cl||0)?`\n\nSpectrometer data: ${S.m2.fired.Cl} chlorine ions fired`:''}`}
+function wire_fin(){const f=S.fin;$('#finList').addEventListener('input',e=>{const t=e.target;if(t.dataset.fq==null)return;f.ans[+t.dataset.fq]=t.type==='radio'?+t.value:t.value;save()});
+ $('#finList').addEventListener('change',e=>{const t=e.target;if(t.dataset.fq!=null&&t.type==='radio'){f.ans[+t.dataset.fq]=+t.value;save()}});
+ $('#finSub').onclick=()=>{const fb=$('#finFb'),blank=FQ.findIndex((q,i)=>!(f.res&&f.retry&&f.res[i])&&(f.ans[i]==null||f.ans[i]===''));
+  if(blank>=0&&!fb.dataset.w){fb.className='fb no';fb.textContent=`Question ${blank+1} is blank. Press Submit again to turn it in anyway.`;fb.dataset.w='1';return}delete fb.dataset.w;
+  f.res=FQ.map((q,i)=>(f.res&&f.retry&&f.res[i])?true:gradeQ(q,f.ans[i]));if(f.first==null)f.first=f.res.filter(Boolean).length;f.retry=false;save();show('fin');refresh()};
+ if(f.res){$('#finText').value=summary();const rt=$('#finRetry');if(rt)rt.onclick=()=>{f.retry=true;f.res.forEach((r,i)=>{if(!r)delete f.ans[i]});save();show('fin')};
+  $('#finName').oninput=e=>{f.name=e.target.value;save();$('#finText').value=summary()};
+  $('#finCopy').onclick=()=>{const t=$('#finText');const ok=()=>$('#finMsg').textContent='Copied.',bad=()=>{t.focus();t.select();$('#finMsg').textContent='Press Ctrl+C (⌘C) to copy.'};try{navigator.clipboard.writeText(t.value).then(ok,bad)}catch(e){bad()}};
+  const pb=$('#finPrint');if(pb)pb.onclick=()=>{const w=window.open('','_blank');if(!w){$('#finMsg').textContent='Pop-ups are blocked; use Copy results.';return}w.document.write('<pre style="font:14px monospace;white-space:pre-wrap">'+esc(summary())+'</pre>');w.document.close();w.print()};
+  $('#finRep').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)$('#fq'+b.dataset.goto).scrollIntoView({block:'center'})})}}
+
+/* ===== nav ===== */
+const MODS=[['m1','Same element, different mass','5'],['m2','Run the spectrometer','8'],['m3','Read a spectrum','7'],['m4','Spectrum to atomic mass','8'],['m5','Forensics cases','7'],['fin','Lab report','5'],['ext','Unstable isotopes','5']];
+const DONE={
+ m1:()=>ncList().every(i=>S.m1.pick[i]===ncAns(i))&&M1Q.every((q,i)=>mcOk(q,S.m1.mc[i])),
+ m2:()=>{const st=S.m2;return [1,2,3,4].every(i=>st.seen[i])&&st.pred!=null&&(st.fired.Cl||0)>=40&&Object.keys(st.bUsed).length>=2&&m2mc().every(i=>mcOk(M2Q[i],st.mc[i]))},
+ m3:()=>m3List().every(k=>S.m3.st[k]&&S.m3.st[k].solved)&&m3mc().every(i=>mcOk(M3Q[i],S.m3.mc[i])),
+ m4:()=>m4List().every(k=>S.m4.st[k]&&S.m4.st[k].solved)&&m4mc().every(i=>mcOk(M4Q[i],S.m4.mc[i])),
+ m5:()=>caseList().every(k=>caseSolved(CASES.find(c=>c.k===k))),
+ fin:()=>!!S.fin.res,
+ ext:()=>EXI.every(([,,,a],i)=>S.ext.cls[i]===a)&&S.ext.dok&&mcOk(EXQ,S.ext.mc)};
+const VIEWS={m1:[V_m1,wire_m1],m2:[V_m2,wire_m2],m3:[V_m3,wire_m3],m4:[V_m4,wire_m4],m5:[V_m5,wire_m5],fin:[V_fin,wire_fin],ext:[V_ext,wire_ext]};
+const visMods=()=>MODS.filter(m=>m[0]!=='ext'||S.mode===45);
+function refresh(){$('#rail').innerHTML=visMods().map(([k,t,min],i)=>`<button data-nav="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${k==='ext'?'Extension':k==='fin'?'Module 6':'Module '+(i+1)} · ${min} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
+ const vm=visMods(),d=vm.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${vm.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/vm.length*100}%"></i></div><span class="lbl">${d} of ${vm.length} complete · ${S.mode}-minute plan</span>`}
+function show(k){if(!VIEWS[k]||(k==='ext'&&S.mode!==45))k='m1';stopIons();try{speechSynthesis.cancel()}catch(e){}S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(location.hash.slice(1)!==k){try{history.replaceState(null,'','#'+k)}catch(e){}}}
+document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){show(n.dataset.nav);return}
+ const sp=e.target.closest('[data-speak]');if(sp){try{if(speechSynthesis.speaking){speechSynthesis.cancel();sp.textContent='Read aloud';return}const sec=sp.closest('section'),txt=[$('h2',sec).textContent,...$$('.say',sec).map(x=>x.textContent)].join('. ');const u=new SpeechSynthesisUtterance(txt);u.rate=.95;u.onend=()=>{sp.textContent='Read aloud'};speechSynthesis.speak(u);sp.textContent='Stop reading'}catch(err){}return}
+ const r=e.target.closest('[data-reset]');if(r){if(!r.dataset.armed){r.dataset.armed='1';r.textContent='Click again to reset';setTimeout(()=>{if(r.isConnected){r.textContent='Reset';delete r.dataset.armed}},3500);return}const k=r.dataset.reset;S[k]=DEF()[k];save();show(k);return}
+ const t=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(t){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=TERMS[t.dataset.term];document.body.appendChild(d);const b=t.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note){S.notes[t.dataset.note]=t.value;save()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS[h]&&h!==S.view)show(h)});
+$('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();show(S.view)};
+$('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view)};
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion()};
+const openCalc=o=>{$('#calc').hidden=!o;$('#calcBtn').setAttribute('aria-expanded',String(o));if(o)$('#calcIn').focus()};
+$('#calcBtn').onclick=()=>openCalc($('#calc').hidden);$('#calcClose').onclick=()=>openCalc(false);
+const calcGo=()=>{const x=$('#calcIn').value.replace(/×/g,'*').replace(/÷/g,'/');if(!/^[0-9+\-*/(). ]+$/.test(x)){$('#calcOut').textContent='Use numbers and + − × ÷ ( ) only';return}try{const v=Function('"use strict";return ('+x+')')();$('#calcOut').textContent=Number.isFinite(v)?'= '+(+v.toFixed(6)):'Error'}catch(e){$('#calcOut').textContent='Check the expression'}};
+$('#calcGo').onclick=calcGo;$('#calcIn').onkeydown=e=>{if(e.key==='Enter')calcGo()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.tip').forEach(x=>x.remove());if(!$('#calc').hidden)openCalc(false)}});
+/* theme: Auto (host/system) → Light → Dark */
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const t=localStorage.getItem('theme-pref');if(THEMES.includes(t))themePref=t}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme();show(S.view)};
+applyTheme();
+applyMotion();const h0=location.hash.slice(1);show(VIEWS[h0]?h0:S.view);
+})();
+</script>
+
+</body>
+</html>
