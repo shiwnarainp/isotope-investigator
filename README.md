@@ -1,6 +1,6 @@
 # Isotope Investigator: A Mass Spectrometer Lab
 
-An interactive 30–45 minute lab for 10th-grade New York State Regents Chemistry (NYSSLS HS-PS1-1, with an introduction to HS-PS1-8). Students act as interns in a forensics lab. They run a simulated mass spectrometer, read the spectra it produces, and use isotope data as evidence. It is designed to follow the Isotope Lab.
+An interactive 30–45 minute lab for 10th-grade New York State Regents Chemistry (NYSSLS HS-PS1-1, with an introduction to HS-PS1-8). Students act as interns in a forensics lab. They run a simulated mass spectrometer, read the spectra it produces, and use isotope data as evidence. It is designed to follow the Isotope Lesson.
 
 **Driving question:** If isotopes of an element behave the same in chemical reactions, how do scientists know isotopes exist, and how do they measure how much of each one there is?
 
