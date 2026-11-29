@@ -603,7 +603,7 @@ const VIEWS={m1:[V_m1,wire_m1],m2:[V_m2,wire_m2],m3:[V_m3,wire_m3],m4:[V_m4,wire
 const visMods=()=>MODS.filter(m=>m[0]!=='ext'||S.mode===45);
 function refresh(){$('#rail').innerHTML=visMods().map(([k,t,min],i)=>`<button data-nav="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${k==='ext'?'Extension':k==='fin'?'Module 6':'Module '+(i+1)} · ${min} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
  const vm=visMods(),d=vm.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${vm.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/vm.length*100}%"></i></div><span class="lbl">${d} of ${vm.length} complete · ${S.mode}-minute plan</span>`}
-function show(k){if(!VIEWS[k]||(k==='ext'&&S.mode!==45))k='m1';stopIons();try{speechSynthesis.cancel()}catch(e){}S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(location.hash.slice(1)!==k){try{history.replaceState(null,'','#'+k)}catch(e){}}}
+function show(k){if(!VIEWS[k]||(k==='ext'&&S.mode!==45))k='m1';stopIons();if(k!==S.view){try{speechSynthesis.cancel()}catch(e){}}S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(location.hash.slice(1)!==k){try{history.replaceState(null,'','#'+k)}catch(e){}}}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){show(n.dataset.nav);return}
  const sp=e.target.closest('[data-speak]');if(sp){try{if(speechSynthesis.speaking){speechSynthesis.cancel();sp.textContent='Read aloud';return}const sec=sp.closest('section'),txt=[$('h2',sec).textContent,...$$('.say',sec).map(x=>x.textContent)].join('. ');const u=new SpeechSynthesisUtterance(txt);u.rate=.95;u.onend=()=>{sp.textContent='Read aloud'};speechSynthesis.speak(u);sp.textContent='Stop reading'}catch(err){}return}
  const r=e.target.closest('[data-reset]');if(r){if(!r.dataset.armed){r.dataset.armed='1';r.textContent='Click again to reset';setTimeout(()=>{if(r.isConnected){r.textContent='Reset';delete r.dataset.armed}},3500);return}const k=r.dataset.reset;S[k]=DEF()[k];save();show(k);return}
@@ -677,6 +677,14 @@ function prGo(){const name=document.getElementById('prName').value.trim(),period
  const done=()=>{document.body.classList.remove('printing');if(prev===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prev);window.removeEventListener('afterprint',done)};
  window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{if(!window.matchMedia||!matchMedia('print').matches)done()},500)},60)}
 document.getElementById('printBtn').onclick=()=>{const p=document.getElementById('prPanel');if(p.hidden)prOpen();else prCloseP()};
+
+/* ---------- Read aloud ON/OFF (shared setting: localStorage 'read-aloud') ---------- */
+{let raOn=false;try{raOn=localStorage.getItem('read-aloud')==='on'}catch(e){}const SEL='[data-speak]';
+const raText=()=>{const b=document.querySelector(SEL),sec=b&&b.closest('section')||document.querySelector('#views section');return sec?[...sec.querySelectorAll('h2,.say')].map(x=>x.textContent.trim()).filter(Boolean).join('. '):''};
+const raSay=()=>{try{speechSynthesis.cancel();const t=raText();if(t){const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}}catch(e){}};
+const raPaint=()=>document.querySelectorAll(SEL).forEach(b=>{b.textContent='Read aloud: '+(raOn?'on':'off');b.setAttribute('aria-pressed',String(raOn));b.setAttribute('aria-label','Read aloud is '+(raOn?'on':'off')+'. When on, each module is read aloud.')});
+document.addEventListener('click',e=>{const b=e.target.closest(SEL);if(!b)return;e.stopImmediatePropagation();e.preventDefault();raOn=!raOn;try{localStorage.setItem('read-aloud',raOn?'on':'off')}catch(x){}raPaint();if(raOn)raSay();else{try{speechSynthesis.cancel()}catch(x){}}},true);
+const _raShow=show;show=function(k,...r){const pv=S.view;_raShow(k,...r);raPaint();if(raOn&&S.view!==pv)setTimeout(raSay,60)};raPaint();}
 })();
 </script>
 
